@@ -1,0 +1,13 @@
+-- Query to get initial Kubernetes repos from GHTORRENT
+SELECT NTH(1, SPLIT(files.repo_name, '/')) AS owner,
+      NTH(2, SPLIT(files.repo_name, '/')) AS repo_name,
+      files.path
+FROM [bigquery-public-data:github_repos.files] files
+WHERE REGEXP_MATCH(files.path, r'\.yml$') 
+;
+
+
+
+-- Query to get initial Kubernetes repos from GitLab API 
+
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/13083/repository/files/app%2Fmodels%2Fkey%2Erb?file_path=*.yml"

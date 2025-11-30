@@ -1,0 +1,111 @@
+
+
+Methodology: 
+
+For our semi-structured interview we used emails from the repositories that we mined and described in Section 3.3. The second author of the paper sent the emails. Upon response and approval, we invited the participants over Zoom. In all, we found 9 interviewees who agree to participate. All interviewees participated via Zoom.   
+
+The interview process is semi-structured, where we first state the purpose of the interview, and two specific questions that we will ask. These two questions are: 
+
+- Do you think SLI-KUBE is useful to detect security misconfigurations in Kubernetes manifests? 
+- How can we transition SLI-KUBE to practice for wide-scale adoption?
+
+We also allowed the participants to talk about any topics that they think is relevant to the answers of the above-mentioned questions. 
+
+As part of the demonstration process we ran SLI-KUBE on a repository, showed the output it generates, described the execution flow, and walked through the generated CSV file. 
+
+
+
+
+
+Interview Excerpts:
+
+I1 
+
+Do you guys have any marketing price on working with Kubernetes? 
+
+Where is the result of this analysis? Can you open it up? Also, is it doing some artificial intelligence or machine learning or is it just applying pre-defined rules? 
+Do you guys have any research about if other tools are there in the market? 
+
+Tool looks good. It is useful. 
+Kubernetes is a DevOps tools and they tend to use tools that require less manual effort. 
+You need to make this tool a part of Kubernetes itself. I would expect that before a Kubernetes object is created it disallows that manifest to be deployed in Kubernetes
+and reports back to the user. If you have that then some companies would be very much interested to use it, right ? 
+You guys can scan some referred images as well. But I am not sure how much scalable is that. 
+Automatic reporting and making it a part of Kubernetes so that nobody has to manage it manually.  
+Making an app Kubernetes-ready is a different kind of effort. You guys made something and now you want to make it a part of Kubernetes. It will require time and it will be very beneficial for your project. If you plan to incorporate it can take 4 years. 
+If you guys want to make it a part of Kubernetes then you need to use Golang. 
+
+
+I2 
+I think this is good and useful. I think you are doing good work. I am excited that you are working in this area. 
+It is extendable and you can add more checks over time 
+You use it as a  gating thing before it is applied to a cluster 
+Something like your tool can be added to your admission controller so when people add new pods or add manifests
+to your cluster the your tool will get a notification that these things have been added and your tool 
+can check these manifests to see if they are good not. Then if somebody hits 
+kubectl apply then Kubernetes itself will reject that object. I would encourage you to look at admission controller , and 
+how it is used so that your tool checks for manifests before they are applied to your cluster. 
+You can take two approach you cloud apply it as a CI/CD tools where you run it before you apply your manifests to a cluster. Or, 
+you can add it to an admission controller where it runs these checks.  
+Improve it more by adding more kind of flexibility. Having the flexibility to control what checks to run. Ability to control what checks to run. There is a  couple of languages to do that. For example there is a language called Cue. There is another language called Rego. Basically, what you could do is write a policy engine 
+that can implement your checks using these languages. Different companies want different things, allowing their people to run their own checks. Having the flexibility to control what checks to run is beneficial. Kubernetes itself is mature but the surrounding ecosystem is not. 
+
+
+
+I3 
+This is a nice and useful area. 
+Our team is responsible for the pipeline and the other things. We can easily 
+integrate this tool in QA and staging. If you have something like the scripts then we can add the tool to our CI pipeline. 
+If we sue this we need to make sure that this thing does not expose the data to outside entities 
+Can we add a parameter during docker run so that a user can provide the path of the manifests so that when we docker run it automatically 
+checks the manifests ? 
+It can add the line numbers. It would be really a good idea of we detect the line numbers. 
+
+I4 
+Tool is useful. The CSV file looks good. The hard-coded secrets are nice. 
+Is there a way for me to create on build on top of it ? For me it would be useful if there could be some kind of logic that says enable these rules and by default ignore anything. Don't rule just report everything. 
+If we have lots of older applications that nobody wants to really touch and redeveloping will just take extra time. Then if add I this tool to our CI/CD, then four years ago we didn’t care about absent resource limits. I would like to set absent resource limits as a warning in that case. 
+
+Everything was running and then we had a simple text change and everything stopped running. The worst part was we had no idea what happened. Now you reverse the text and still it is not running. Everyone is in panic, and nobody knows what is happening. Some portion of the staging environment is not working. 
+I do not have time to read through all the vulnerabilities if they are really critical. This is a highly used software. The weakest link is not the code but the person. 
+
+I believe it would be useful if it  would also work on existing Kubernetes objects. A cluster's configuration can be different from the configurations of Kubernetes manifests. I don't believe this would be an issue as you can get YAML files from running Kubernetes installations. I guess you would have to connect from the script with the cluster and then you may have to use kubeconfig from the local environment
+
+
+I5 
+When you look at a  cluster running already for so many years if you have a non-filtered list then you get so many things. 
+Security is an after thought so tools like these are useful. 
+Resource limits is nice to have and it depends on cluster that you are having. When you  have cluster with multiple users are deploying then it is important to have resource limits. Most of the time you don't sue resource limits. It is very time consuming to calculate all the resource limits. 
+Capabilities, host network host IPC, Docker socket mounting  
+Sometimes you have to access Docker for example accessing a log management software 
+I would probably use severity of the problems to prioritize fixing
+If you have a scanner run multiple times then you need to disable specific Helm files. It depends on the application and the way it is packaged. For example, you know the names and the group ID. It depends on the company. Some companies are strict, and some companies are in a relaxed mindset. It would give people the capability to modify on their own. 
+In an enterprise setting you would use such a tool in the build chain. 
+Check the vulnerability scanner for the container images. Don't even try to deploy this container that has security holes. Another thing that you want to check most clusters don't have value scanners. There are things like Harbor that can scan containers.  
+The biggest impact would be if this is a CNCF project. What you could also do if you would be able to put the checking tool in a container and access the tool via Kubernetes API. Many etcd tools work like that. So there are ways to enhance it without changing the tools too much
+. So there are ways to enhance it without changing the tools too much. 
+
+I6 
+Useful tool. Kudos! 
+How to incorporate Severity: allowPrivilegeEscalation, secuirtyContext privlege: true, hard-coded secret, 
+hostNetwork is a great example because, or example I use rook, but it still requires hostNetwork privileges. There are scenarios that require hostNetwork to be enabled. By default Kubernetes comminutes over the network that is slower than hostNetwork. For performance you need to use hostNetwork. 
+This line insecure HTTP is most common in some situation you would need it. It is easier if you are still on the localhost. Especially, for the adhoc verification.
+Absent resource limit is 100% valid, and it is good that you have it as part of your tool 
+It is very easy to use Docker run. Gitlab does it. This is very easy. If I would chose how to run then docker un definitely. Its need to be a docker --rm and that's it. Nothing else.   
+
+I7 
+First of all nice idea. Very useful. Congrats because a lot of issues arise from the security point of view. It would be nice to see initiatives like this going through. Hope you achieve a lot from this tool.  
+In general, it looks super cool. Good work. I am a Kubernetes developer myself and I see the beauty of it. I like it when people to Kubernetes stuff. I was assuming this is something similar, so this is pretty much what I expect.
+Object-related checks are easy to extend. 
+My advice would be to do something different. You can distribute like a package. You can take the advantage of GitHub if you are using GitHub. If you are running in Linux then use the Linux package manager. For what I have seen people do not run static analysis tools on their own local machines because people are lazy. The way it is 100% sure that people will use is in the CI. 
+
+
+I8 
+Some DevOps folks don't care about security so tools like this are helpful as these tools can automatically find security issues. 
+To improve the tool for DevOps folks I will be happy if this tool can be easily integrated into CI systems, such as Jenkins. 
+All the categories are important, but if the users can understand the priorities then that would be good. 
+Before this I didn't know we should scan insecure http. Now I understand the importance of checking insecure HTTP. 
+
+I9 
+
+I think this is a useful tool. I would like to see some prioritization mechanism. For transition please consider integrating this tool in a CI/Cd pipeline. 
